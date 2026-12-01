@@ -319,8 +319,9 @@ document.querySelector("#form-entrar").addEventListener("submit", async (evento)
 
 document.querySelector("#form-primera").addEventListener("submit", async (evento) => {
   evento.preventDefault();
-  const datos = new FormData(evento.currentTarget);
-  const boton = evento.currentTarget.querySelector("button");
+  const formulario = evento.currentTarget;
+  const datos = new FormData(formulario);
+  const boton = formulario.querySelector("button");
   await conBoton(boton, "Creando…", async () => {
     const correo = correoDe(datos.get("correo"));
     const pass = String(datos.get("pass"));
@@ -352,7 +353,7 @@ document.querySelector("#form-primera").addEventListener("submit", async (evento
       });
       await updateDoc(invRef, { estado: "activo" });
       cuentaLista = true;
-      evento.currentTarget.reset();
+      formulario.reset();
     } catch (error) {
       if (cred && !cuentaLista && auth.currentUser) {
         try { await deleteUser(cred.user); } catch { /* la cuenta ya no está */ }
@@ -378,8 +379,9 @@ document.querySelector("#form-primera").addEventListener("submit", async (evento
 
 document.querySelector("#form-alta").addEventListener("submit", async (evento) => {
   evento.preventDefault();
-  const datos = new FormData(evento.currentTarget);
-  const boton = evento.currentTarget.querySelector("button");
+  const formulario = evento.currentTarget;
+  const datos = new FormData(formulario);
+  const boton = formulario.querySelector("button");
   await conBoton(boton, "Guardando…", async () => {
     try {
       const correo = correoDe(datos.get("correo"));
@@ -394,7 +396,7 @@ document.querySelector("#form-alta").addEventListener("submit", async (evento) =
         url: SITE_URL,
         handleCodeInApp: true,
       });
-      evento.currentTarget.reset();
+      formulario.reset();
       await cargarPersonas();
       const texto = ya.exists()
         ? `Hemos vuelto a enviar el correo a ${correo}. Si no lo ve, que mire el spam.`
@@ -500,8 +502,9 @@ document.querySelector("#form-confirmar").addEventListener("submit", async (even
 
 document.querySelector("#form-clave").addEventListener("submit", async (evento) => {
   evento.preventDefault();
-  const boton = evento.currentTarget.querySelector("button");
-  const datos = new FormData(evento.currentTarget);
+  const formulario = evento.currentTarget;
+  const boton = formulario.querySelector("button");
+  const datos = new FormData(formulario);
   await conBoton(boton, "Guardando…", async () => {
     try {
       const pass = String(datos.get("pass"));
@@ -521,7 +524,7 @@ document.querySelector("#form-clave").addEventListener("submit", async (evento) 
       });
       if (inv.data().estado === "pendiente") await updateDoc(invRef, { estado: "activo" });
       perfilActual = { nombre: inv.data().nombre, correo, rol: "empleado" };
-      evento.currentTarget.reset();
+      formulario.reset();
       mensaje("");
       await mostrarEmpleado();
     } catch (error) {
