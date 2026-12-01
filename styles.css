@@ -1,0 +1,159 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  color: #1c1c1c;
+  background: #f3f5f7;
+}
+
+main {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+h1 {
+  font-size: 1.7rem;
+  margin: 0 0 0.25rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin: 1.5rem 0 0.6rem;
+}
+
+p {
+  margin: 0.4rem 0 0.8rem;
+}
+
+.sub {
+  color: #444;
+}
+
+form,
+.bloque {
+  background: #fff;
+  border-radius: 0.8rem;
+  padding: 1rem;
+  margin: 0.8rem 0;
+}
+
+label {
+  display: block;
+  font-weight: 650;
+  margin-top: 0.6rem;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  font-size: 1.05rem;
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.3rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #c5c9ce;
+  border-radius: 0.6rem;
+  background: #fff;
+}
+
+button {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: #0b57d0;
+  color: #fff;
+  font-weight: 650;
+}
+
+button.secundario {
+  background: #fff;
+  color: #1c1c1c;
+  border: 1px solid #c5c9ce;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+:focus-visible {
+  outline: 3px solid #0b57d0;
+  outline-offset: 2px;
+}
+
+.aviso,
+.error,
+.ok {
+  padding: 0.8rem 0.9rem;
+  border-radius: 0.6rem;
+  margin: 0.8rem 0;
+}
+
+.aviso {
+  background: #fff6d8;
+}
+
+.error {
+  background: #fde8e8;
+}
+
+.ok {
+  background: #e5f6ea;
+}
+
+details {
+  background: #fff;
+  border-radius: 0.6rem;
+  margin: 0.45rem 0;
+  padding: 0.35rem 0.8rem;
+}
+
+details details {
+  background: #f7f8fa;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 0.45rem 0;
+}
+
+.dia {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid #e4e7eb;
+}
+
+.horas {
+  text-align: right;
+}
+
+.enlace {
+  display: block;
+  width: 100%;
+  margin-top: 0.6rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0b57d0;
+  font-weight: 650;
+  text-align: center;
+  min-height: 2.5rem;
+}

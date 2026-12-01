@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Control horario</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Control horario</h1>
+    <p id="mensaje" hidden></p>
+
+    <section data-vista="entrada">
+      <p class="sub">Elige cómo quieres entrar.</p>
+      <button type="button" id="ir-admin">Soy el administrador</button>
+      <button type="button" id="ir-empleado" class="secundario">Soy un empleado</button>
+    </section>
+
+    <section data-vista="admin-enlace" hidden>
+      <h2>Administrador</h2>
+      <p>Te enviaremos un enlace de acceso a comercialsinfreu@gmail.com. Ábrelo en este mismo navegador.</p>
+      <button type="button" id="enviar-enlace">Enviar enlace de acceso</button>
+      <button type="button" class="enlace" data-volver>Volver</button>
+    </section>
+
+    <section data-vista="empleado-opcion" hidden>
+      <h2>Empleado</h2>
+      <button type="button" id="ir-entrar">Ya tengo contraseña</button>
+      <button type="button" id="ir-primera" class="secundario">Es mi primera vez</button>
+      <button type="button" class="enlace" data-volver>Volver</button>
+    </section>
+
+    <section data-vista="empleado-entrar" hidden>
+      <h2>Entrar</h2>
+      <form id="form-entrar">
+        <label for="entrar-correo">Correo</label>
+        <input id="entrar-correo" name="correo" type="email" autocomplete="username" required>
+        <label for="entrar-pass">Contraseña</label>
+        <input id="entrar-pass" name="pass" type="password" autocomplete="current-password" required>
+        <button type="submit">Entrar</button>
+      </form>
+      <button type="button" class="enlace" id="volver-opcion">Volver</button>
+    </section>
+
+    <section data-vista="empleado-primera" hidden>
+      <h2>Crear contraseña</h2>
+      <p class="sub">Usa el correo que te dio de alta el administrador.</p>
+      <form id="form-primera">
+        <label for="primera-correo">Correo</label>
+        <input id="primera-correo" name="correo" type="email" autocomplete="username" required>
+        <label for="primera-pass">Contraseña</label>
+        <input id="primera-pass" name="pass" type="password" autocomplete="new-password" minlength="6" required>
+        <label for="primera-pass2">Repetir contraseña</label>
+        <input id="primera-pass2" name="pass2" type="password" autocomplete="new-password" minlength="6" required>
+        <button type="submit">Crear contraseña</button>
+      </form>
+      <button type="button" class="enlace" id="volver-opcion-2">Volver</button>
+    </section>
+
+    <section data-vista="admin" hidden>
+      <p id="saludo-admin"></p>
+      <div class="bloque">
+        <h2>Dar de alta a una persona</h2>
+        <form id="form-alta">
+          <label for="alta-nombre">Nombre</label>
+          <input id="alta-nombre" name="nombre" type="text" autocomplete="name" required>
+          <label for="alta-correo">Correo</label>
+          <input id="alta-correo" name="correo" type="email" autocomplete="off" required>
+          <button type="submit">Dar de alta</button>
+        </form>
+      </div>
+      <div class="bloque">
+        <h2>Ver horarios</h2>
+        <label for="elige-persona">Elige a una persona</label>
+        <select id="elige-persona">
+          <option value="">Elige a una persona</option>
+        </select>
+        <div id="horarios-admin"></div>
+      </div>
+      <button type="button" class="secundario" id="salir-admin">Cerrar sesión</button>
+    </section>
+
+    <section data-vista="empleado" hidden>
+      <p id="saludo-empleado"></p>
+      <form id="form-jornada" class="bloque">
+        <h2>Registrar jornada</h2>
+        <label for="fecha">Fecha</label>
+        <input id="fecha" name="fecha" type="date" required>
+        <label for="inicio">Empiezo</label>
+        <input id="inicio" name="inicio" type="time" required>
+        <label for="fin">Termino</label>
+        <input id="fin" name="fin" type="time" required>
+        <details id="pausa">
+          <summary>Añadir pausa</summary>
+          <label for="pausa-inicio">Pausa desde</label>
+          <input id="pausa-inicio" name="pausaInicio" type="time">
+          <label for="pausa-fin">Pausa hasta</label>
+          <input id="pausa-fin" name="pausaFin" type="time">
+        </details>
+        <button type="submit">Registrar jornada</button>
+      </form>
+      <h2>Mis horarios</h2>
+      <div id="horarios-empleado"></div>
+      <button type="button" class="secundario" id="salir-empleado">Cerrar sesión</button>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
