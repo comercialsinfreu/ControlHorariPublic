@@ -4,35 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Control horario</title>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <main>
     <h1>Control horario</h1>
     <p id="mensaje" hidden></p>
 
-    <section data-vista="entrada">
-      <p class="sub">Elige cómo quieres entrar.</p>
-      <button type="button" id="ir-admin">Soy el administrador</button>
-      <button type="button" id="ir-empleado" class="secundario">Soy un empleado</button>
-    </section>
-
-    <section data-vista="admin-enlace" hidden>
-      <h2>Administrador</h2>
-      <p>Te enviaremos un enlace de acceso a comercialsinfreu@gmail.com. Ábrelo en este mismo navegador.</p>
-      <button type="button" id="enviar-enlace">Enviar enlace de acceso</button>
-      <button type="button" class="enlace" data-volver>Volver</button>
-    </section>
-
-    <section data-vista="empleado-opcion" hidden>
-      <h2>Empleado</h2>
-      <button type="button" id="ir-entrar">Ya tengo contraseña</button>
-      <button type="button" id="ir-primera" class="secundario">Es mi primera vez</button>
-      <button type="button" class="enlace" data-volver>Volver</button>
-    </section>
-
-    <section data-vista="empleado-entrar" hidden>
-      <h2>Entrar</h2>
+    <section data-vista="login">
       <form id="form-entrar">
         <label for="entrar-correo">Correo</label>
         <input id="entrar-correo" name="correo" type="email" autocomplete="username" required>
@@ -40,58 +19,18 @@
         <input id="entrar-pass" name="pass" type="password" autocomplete="current-password" required>
         <button type="submit">Entrar</button>
       </form>
-      <button type="button" class="enlace" id="volver-opcion">Volver</button>
     </section>
 
-    <section data-vista="empleado-primera" hidden>
-      <h2>Crear contraseña</h2>
-      <p class="sub">Usa el correo que te dio de alta el administrador.</p>
-      <form id="form-primera">
-        <label for="primera-correo">Correo</label>
-        <input id="primera-correo" name="correo" type="email" autocomplete="username" required>
-        <label for="primera-pass">Contraseña</label>
-        <input id="primera-pass" name="pass" type="password" autocomplete="new-password" minlength="6" required>
-        <label for="primera-pass2">Repetir contraseña</label>
-        <input id="primera-pass2" name="pass2" type="password" autocomplete="new-password" minlength="6" required>
-        <button type="submit">Crear contraseña</button>
-      </form>
-      <button type="button" class="enlace" id="volver-opcion-2">Volver</button>
-    </section>
-
-    <section data-vista="confirmar-correo" hidden>
+    <section data-vista="verificar" hidden>
       <h2>Confirma tu correo</h2>
-      <p class="sub">Escribe el correo donde has recibido el enlace.</p>
-      <form id="form-confirmar">
-        <label for="confirmar-correo">Correo</label>
-        <input id="confirmar-correo" name="correo" type="email" autocomplete="username" required>
-        <button type="submit">Continuar</button>
-      </form>
-    </section>
-
-    <section data-vista="elegir-clave" hidden>
-      <h2>Elige tu contraseña</h2>
-      <p class="sub" id="clave-texto"></p>
-      <form id="form-clave">
-        <label for="clave-pass">Contraseña</label>
-        <input id="clave-pass" name="pass" type="password" autocomplete="new-password" minlength="6" required>
-        <label for="clave-pass2">Repetir contraseña</label>
-        <input id="clave-pass2" name="pass2" type="password" autocomplete="new-password" minlength="6" required>
-        <button type="submit">Guardar contraseña</button>
-      </form>
+      <p id="texto-verificar" class="sub"></p>
+      <button type="button" id="ya-confirme">Ya he confirmado el correo</button>
+      <button type="button" id="reenviar" class="secundario">Enviar otra vez</button>
+      <button type="button" id="salir-verificar" class="enlace">Cerrar sesión</button>
     </section>
 
     <section data-vista="admin" hidden>
       <p id="saludo-admin"></p>
-      <div class="bloque">
-        <h2>Dar de alta a una persona</h2>
-        <form id="form-alta">
-          <label for="alta-nombre">Nombre</label>
-          <input id="alta-nombre" name="nombre" type="text" autocomplete="name" required>
-          <label for="alta-correo">Correo</label>
-          <input id="alta-correo" name="correo" type="email" autocomplete="off" required>
-          <button type="submit">Dar de alta</button>
-        </form>
-      </div>
       <div class="bloque">
         <h2>Ver horarios</h2>
         <label for="elige-persona">Elige a una persona</label>
@@ -127,6 +66,6 @@
       <button type="button" class="secundario" id="salir-empleado">Cerrar sesión</button>
     </section>
   </main>
-  <script type="module" src="app.js?v=5"></script>
+  <script type="module" src="app.js?v=6"></script>
 </body>
 </html>
