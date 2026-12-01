@@ -389,7 +389,6 @@ document.querySelector("#form-alta").addEventListener("submit", async (evento) =
       if (correo === ADMIN_EMAIL) fallo("Ese correo es el del administrador, no el de un empleado.");
       const ref = doc(db, "invitaciones", correo);
       const ya = await getDoc(ref);
-      if (ya.exists() && ya.data().estado === "activo") fallo("Esta persona ya tiene contraseña.");
       if (!ya.exists()) await setDoc(ref, { nombre, correo, estado: "pendiente" });
       await sendSignInLinkToEmail(auth, correo, {
         url: SITE_URL,
@@ -397,7 +396,10 @@ document.querySelector("#form-alta").addEventListener("submit", async (evento) =
       });
       evento.currentTarget.reset();
       await cargarPersonas();
-      mensaje(`Hemos enviado un correo a ${correo}. Tiene que abrirlo y elegir una contraseña. Si no lo ve, que mire el spam.`, "ok");
+      const texto = ya.exists()
+        ? `Hemos vuelto a enviar el correo a ${correo}. Si no lo ve, que mire el spam.`
+        : `Hemos enviado un correo a ${correo}. Tiene que abrirlo y elegir una contraseña. Si no lo ve, que mire el spam.`;
+      mensaje(texto, "ok");
     } catch (error) {
       mensaje(textoError(error), "error");
     }
