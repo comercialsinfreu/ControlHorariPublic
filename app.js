@@ -16,7 +16,6 @@ import {
   getDocs,
   query,
   where,
-  orderBy,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { firebaseConfig, ADMIN_EMAIL, SITE_URL, configLista } from "./firebase-config.js";
@@ -54,9 +53,6 @@ function textoError(error) {
   };
   if (codigo && textos[codigo]) return textos[codigo];
   if (error && error.message && !codigo) return error.message;
-  if (error && typeof error.message === "string" && error.message.includes("index")) {
-    return "Falta un índice en Firestore. Créalo con firestore.indexes.json desde la consola de Firebase.";
-  }
   return "No se ha podido completar. Inténtalo de nuevo.";
 }
 
@@ -164,14 +160,13 @@ function pintarHorarios(contenedor, jornadas) {
 }
 
 async function leerJornadas(campo, valor) {
-  const consulta = query(
-    collection(db, "jornadas"),
-    where(campo, "==", valor),
-    where("fecha", ">=", haceCuatroAnos()),
-    orderBy("fecha", "desc"),
-  );
+  const desde = haceCuatroAnos();
+  const consulta = query(collection(db, "jornadas"), where(campo, "==", valor));
   const snap = await getDocs(consulta);
-  return snap.docs.map((item) => item.data());
+  return snap.docs
+    .map((item) => item.data())
+    .filter((jornada) => jornada.fecha >= desde)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.inicio.localeCompare(a.inicio));
 }
 
 async function asegurarPerfil(user) {
