@@ -9,6 +9,7 @@ import {
   signInWithEmailAndPassword,
   deleteUser,
   signOut,
+  updatePassword,
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import {
   getFirestore,
@@ -34,6 +35,8 @@ let db;
 let perfilActual = null;
 let listo = false;
 let creandoCuenta = false;
+let esperandoCorreoEnlace = false;
+let enlacePendiente = "";
 
 function mostrar(nombre) {
   for (const vista of document.querySelectorAll("[data-vista]")) {
@@ -193,6 +196,11 @@ async function asegurarPerfil(user) {
     const datos = { nombre: "Administrador", correo: ADMIN_EMAIL, rol: "admin" };
     await setDoc(ref, datos);
     return datos;
+  }
+
+  const inv = await getDoc(doc(db, "invitaciones", correoDe(user.email)));
+  if (inv.exists() && inv.data().estado === "pendiente") {
+    return { pendiente: true, nombre: inv.data().nombre, correo: correoDe(user.email) };
   }
 
   await signOut(auth);
@@ -381,11 +389,15 @@ document.querySelector("#form-alta").addEventListener("submit", async (evento) =
       if (correo === ADMIN_EMAIL) fallo("Ese correo es el del administrador, no el de un empleado.");
       const ref = doc(db, "invitaciones", correo);
       const ya = await getDoc(ref);
-      if (ya.exists()) fallo("Esta persona ya está dada de alta.");
-      await setDoc(ref, { nombre, correo, estado: "pendiente" });
+      if (ya.exists() && ya.data().estado === "activo") fallo("Esta persona ya tiene contraseña.");
+      if (!ya.exists()) await setDoc(ref, { nombre, correo, estado: "pendiente" });
+      await sendSignInLinkToEmail(auth, correo, {
+        url: SITE_URL,
+        handleCodeInApp: true,
+      });
       evento.currentTarget.reset();
       await cargarPersonas();
-      mensaje(`${nombre} ya puede crear su contraseña con ${correo}.`, "ok");
+      mensaje(`Hemos enviado un correo a ${correo}. Tiene que abrirlo y elegir una contraseña. Si no lo ve, que mire el spam.`, "ok");
     } catch (error) {
       mensaje(textoError(error), "error");
     }
@@ -465,6 +477,57 @@ async function salir() {
 document.querySelector("#salir-admin").addEventListener("click", salir);
 document.querySelector("#salir-empleado").addEventListener("click", salir);
 
+document.querySelector("#form-confirmar").addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  const boton = evento.currentTarget.querySelector("button");
+  const correo = correoDe(new FormData(evento.currentTarget).get("correo"));
+  await conBoton(boton, "Comprobando…", async () => {
+    try {
+      if (!correo.includes("@")) fallo("El correo no es válido.");
+      await signInWithEmailLink(auth, correo, enlacePendiente || window.location.href);
+      esperandoCorreoEnlace = false;
+      enlacePendiente = "";
+      window.localStorage.removeItem("emailParaEnlace");
+      window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
+      mensaje("");
+    } catch (error) {
+      mensaje(textoError(error), "error");
+    }
+  });
+});
+
+document.querySelector("#form-clave").addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  const boton = evento.currentTarget.querySelector("button");
+  const datos = new FormData(evento.currentTarget);
+  await conBoton(boton, "Guardando…", async () => {
+    try {
+      const pass = String(datos.get("pass"));
+      const pass2 = String(datos.get("pass2"));
+      if (pass.length < 6) fallo("La contraseña debe tener al menos 6 caracteres.");
+      if (pass !== pass2) fallo("Las dos contraseñas no coinciden.");
+      const user = auth.currentUser;
+      const correo = correoDe(user.email);
+      const invRef = doc(db, "invitaciones", correo);
+      const inv = await getDoc(invRef);
+      if (!inv.exists()) fallo("Este correo no está dado de alta. Pide al administrador que lo registre.");
+      await updatePassword(user, pass);
+      await setDoc(doc(db, "usuarios", user.uid), {
+        nombre: inv.data().nombre,
+        correo,
+        rol: "empleado",
+      });
+      if (inv.data().estado === "pendiente") await updateDoc(invRef, { estado: "activo" });
+      perfilActual = { nombre: inv.data().nombre, correo, rol: "empleado" };
+      evento.currentTarget.reset();
+      mensaje("");
+      await mostrarEmpleado();
+    } catch (error) {
+      mensaje(textoError(error), "error");
+    }
+  });
+});
+
 async function arrancar() {
   mostrar("entrada");
   if (!configLista()) {
@@ -478,29 +541,31 @@ async function arrancar() {
   db = getFirestore(app);
 
   if (isSignInWithEmailLink(auth, window.location.href)) {
-    try {
-      const correo = window.localStorage.getItem("emailParaEnlace") || ADMIN_EMAIL;
-      await signInWithEmailLink(auth, correo, window.location.href);
-      window.localStorage.removeItem("emailParaEnlace");
-      const limpia = window.location.origin + window.location.pathname;
-      window.history.replaceState({}, document.title, limpia);
-    } catch (error) {
-      mensaje(textoError(error), "error");
-    }
+    esperandoCorreoEnlace = true;
+    enlacePendiente = window.location.href;
   }
 
   onAuthStateChanged(auth, async (user) => {
     if (creandoCuenta) return;
     if (!user) {
       perfilActual = null;
-      if (!listo) mostrar("entrada");
       listo = true;
+      if (esperandoCorreoEnlace) {
+        mostrar("confirmar-correo");
+        return;
+      }
+      mostrar("entrada");
       return;
     }
     try {
       const perfil = await asegurarPerfil(user);
       listo = true;
       if (!perfil) return;
+      if (perfil.pendiente) {
+        document.querySelector("#clave-texto").textContent = `Hola, ${perfil.nombre}. Elige la contraseña con la que entrarás a partir de ahora.`;
+        mostrar("elegir-clave");
+        return;
+      }
       if (correoDe(user.email) === ADMIN_EMAIL && perfil.rol !== "admin") {
         await signOut(auth);
         mensaje("Esta cuenta no puede usarse como administrador.", "error");
@@ -514,6 +579,22 @@ async function arrancar() {
       mensaje(textoError(error), "error");
     }
   });
+
+  if (esperandoCorreoEnlace && window.localStorage.getItem("emailParaEnlace")) {
+    try {
+      await signInWithEmailLink(auth, window.localStorage.getItem("emailParaEnlace"), enlacePendiente);
+      esperandoCorreoEnlace = false;
+      enlacePendiente = "";
+      window.localStorage.removeItem("emailParaEnlace");
+      window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
+    } catch (error) {
+      mensaje(textoError(error), "error");
+      mostrar("confirmar-correo");
+    }
+  } else if (esperandoCorreoEnlace) {
+    mostrar("confirmar-correo");
+    mensaje("Escribe el correo donde has recibido el enlace.", "aviso");
+  }
 }
 
 arrancar();

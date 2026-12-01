@@ -58,6 +58,28 @@
       <button type="button" class="enlace" id="volver-opcion-2">Volver</button>
     </section>
 
+    <section data-vista="confirmar-correo" hidden>
+      <h2>Confirma tu correo</h2>
+      <p class="sub">Escribe el correo donde has recibido el enlace.</p>
+      <form id="form-confirmar">
+        <label for="confirmar-correo">Correo</label>
+        <input id="confirmar-correo" name="correo" type="email" autocomplete="username" required>
+        <button type="submit">Continuar</button>
+      </form>
+    </section>
+
+    <section data-vista="elegir-clave" hidden>
+      <h2>Elige tu contraseña</h2>
+      <p class="sub" id="clave-texto"></p>
+      <form id="form-clave">
+        <label for="clave-pass">Contraseña</label>
+        <input id="clave-pass" name="pass" type="password" autocomplete="new-password" minlength="6" required>
+        <label for="clave-pass2">Repetir contraseña</label>
+        <input id="clave-pass2" name="pass2" type="password" autocomplete="new-password" minlength="6" required>
+        <button type="submit">Guardar contraseña</button>
+      </form>
+    </section>
+
     <section data-vista="admin" hidden>
       <p id="saludo-admin"></p>
       <div class="bloque">
