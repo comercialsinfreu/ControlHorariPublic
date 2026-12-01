@@ -538,6 +538,7 @@ async function arrancar() {
 
   const app = initializeApp(firebaseConfig);
   auth = getAuth(app);
+  auth.languageCode = "ca";
   db = getFirestore(app);
 
   if (isSignInWithEmailLink(auth, window.location.href)) {
