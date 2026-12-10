@@ -18,7 +18,6 @@ import {
   where,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-import { jsPDF } from "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm";
 import { firebaseConfig, ADMIN_EMAIL, SITE_URL, configLista } from "./firebase-config.js";
 import { descargarRegistroPdf, textoRegistro } from "./pdf-registro.js";
 
@@ -460,6 +459,7 @@ document.querySelector("#descargar-pdf").addEventListener("click", async (evento
       const personas = personasPdf.filter((persona) => elegidos.has(persona.correo));
       if (!personas.length) return;
       const hoy = isoLocal(new Date());
+      const { jsPDF } = await import("https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm");
       descargarRegistroPdf(jsPDF, personas, {
         desde: haceCuatroAnos(),
         hasta: hoy,

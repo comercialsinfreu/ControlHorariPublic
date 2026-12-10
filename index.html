@@ -4,6 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (!params.has("correo") && !params.has("pass")) return;
+      params.delete("correo");
+      params.delete("pass");
+      var resto = params.toString();
+      history.replaceState(null, "", location.pathname + (resto ? "?" + resto : "") + location.hash);
+    })();
+  </script>
   <title>Control horario</title>
   <link rel="stylesheet" href="styles.css?v=8">
 </head>
@@ -13,7 +23,7 @@
     <p id="mensaje" hidden></p>
 
     <section data-vista="login">
-      <form id="form-entrar">
+      <form id="form-entrar" method="post" action="#" onsubmit="return false">
         <label for="entrar-correo">Correo</label>
         <input id="entrar-correo" name="correo" type="email" autocomplete="username" required>
         <label for="entrar-pass">Contraseña</label>
@@ -51,7 +61,7 @@
 
     <section data-vista="empleado" hidden>
       <p id="saludo-empleado"></p>
-      <form id="form-jornada" class="bloque">
+      <form id="form-jornada" class="bloque" method="post" action="#" onsubmit="return false">
         <h2>Registrar jornada</h2>
         <label for="fecha">Fecha</label>
         <input id="fecha" name="fecha" type="date" required>
@@ -73,6 +83,6 @@
       <button type="button" class="secundario" id="salir-empleado">Cerrar sesión</button>
     </section>
   </main>
-  <script type="module" src="app.js?v=9"></script>
+  <script type="module" src="app.js?v=10"></script>
 </body>
 </html>
