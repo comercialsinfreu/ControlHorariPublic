@@ -1,3 +1,11 @@
+:root {
+  --blau: #002474;
+  --tinta: #10203f;
+  --fons: #f3f6fb;
+  --linia: #d5deea;
+  --blau-clar: #e7eef8;
+}
+
 *,
 *::before,
 *::after {
@@ -9,8 +17,8 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 1.05rem;
   line-height: 1.4;
-  color: #1c1c1c;
-  background: #f3f5f7;
+  color: var(--tinta);
+  background: var(--fons);
 }
 
 main {
@@ -22,6 +30,7 @@ main {
 h1 {
   font-size: 1.7rem;
   margin: 0 0 0.25rem;
+  color: var(--blau);
 }
 
 h2 {
@@ -34,7 +43,7 @@ p {
 }
 
 .sub {
-  color: #444;
+  color: #3d4d6b;
 }
 
 form,
@@ -64,9 +73,10 @@ select {
   min-height: 3rem;
   margin-top: 0.3rem;
   padding: 0.6rem 0.75rem;
-  border: 1px solid #c5c9ce;
+  border: 1px solid var(--linia);
   border-radius: 0.6rem;
   background: #fff;
+  accent-color: var(--blau);
 }
 
 button {
@@ -76,15 +86,15 @@ button {
   padding: 0.75rem 1rem;
   border: 0;
   border-radius: 0.7rem;
-  background: #0b57d0;
+  background: var(--blau);
   color: #fff;
   font-weight: 650;
 }
 
 button.secundario {
   background: #fff;
-  color: #1c1c1c;
-  border: 1px solid #c5c9ce;
+  color: var(--blau);
+  border: 1px solid var(--blau);
 }
 
 button:disabled {
@@ -92,7 +102,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 3px solid #0b57d0;
+  outline: 3px solid var(--blau);
   outline-offset: 2px;
 }
 
@@ -124,7 +134,7 @@ details {
 }
 
 details details {
-  background: #f7f8fa;
+  background: var(--blau-clar);
 }
 
 summary {
@@ -138,7 +148,7 @@ summary {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.45rem 0;
-  border-top: 1px solid #e4e7eb;
+  border-top: 1px solid var(--linia);
 }
 
 .horas {
@@ -148,7 +158,7 @@ summary {
 .registro {
   display: block;
   margin-top: 0.15rem;
-  color: #555;
+  color: #3d4d6b;
   font-size: 0.85rem;
   font-weight: 450;
 }
@@ -175,7 +185,7 @@ label.persona-pdf input {
   padding: 0;
   border: 0;
   background: none;
-  color: #0b57d0;
+  color: var(--blau);
   font-weight: 650;
   text-align: center;
   min-height: 2.5rem;
