@@ -4,16 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <script>
-    (function () {
-      var params = new URLSearchParams(location.search);
-      if (!params.has("correo") && !params.has("pass")) return;
-      params.delete("correo");
-      params.delete("pass");
-      var resto = params.toString();
-      history.replaceState(null, "", location.pathname + (resto ? "?" + resto : "") + location.hash);
-    })();
-  </script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; script-src-attr 'unsafe-inline'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://control-horari-2cb65.firebaseapp.com; frame-src https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <script src="limpiar-url.js"></script>
   <title>Control horario</title>
   <link rel="stylesheet" href="styles.css?v=8">
 </head>
@@ -83,6 +75,6 @@
       <button type="button" class="secundario" id="salir-empleado">Cerrar sesión</button>
     </section>
   </main>
-  <script type="module" src="app.js?v=10"></script>
+  <script type="module" src="app.js?v=11"></script>
 </body>
 </html>

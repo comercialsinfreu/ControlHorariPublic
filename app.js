@@ -51,7 +51,7 @@ function textoError(error) {
     "auth/user-not-found": "El correo o la contraseña no son correctos.",
     "auth/too-many-requests": "Demasiados intentos. Espera un poco y vuelve a probar.",
     "auth/operation-not-allowed": "En Firebase hay que activar el acceso por correo y contraseña.",
-    "permission-denied": "No tienes permiso para hacer esto.",
+    "permission-denied": "No tienes permiso. Si eres empleado, el administrador tiene que autorizar tu correo en Firestore.",
   };
   if (codigo && textos[codigo]) return textos[codigo];
   if (error && error.message && !codigo) return error.message;
@@ -88,6 +88,20 @@ function haceCuatroAnos() {
 
 function fallo(texto) {
   throw new Error(texto);
+}
+
+function cargarJsPDF() {
+  if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "vendor/jspdf-2.5.2.umd.min.js";
+    script.onload = () => {
+      if (window.jspdf && window.jspdf.jsPDF) resolve(window.jspdf.jsPDF);
+      else reject(new Error("No se ha podido preparar el PDF."));
+    };
+    script.onerror = () => reject(new Error("No se ha podido cargar el PDF."));
+    document.head.append(script);
+  });
 }
 
 async function conBoton(boton, textoEspera, accion) {
@@ -459,7 +473,7 @@ document.querySelector("#descargar-pdf").addEventListener("click", async (evento
       const personas = personasPdf.filter((persona) => elegidos.has(persona.correo));
       if (!personas.length) return;
       const hoy = isoLocal(new Date());
-      const { jsPDF } = await import("https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm");
+      const jsPDF = await cargarJsPDF();
       descargarRegistroPdf(jsPDF, personas, {
         desde: haceCuatroAnos(),
         hasta: hoy,
