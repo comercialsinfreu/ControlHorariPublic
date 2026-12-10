@@ -15,6 +15,28 @@ function pausaDe(jornada) {
   return "";
 }
 
+function fechaRegistro(valor) {
+  if (!valor) return null;
+  if (typeof valor.toDate === "function") return valor.toDate();
+  if (valor instanceof Date) return valor;
+  if (typeof valor === "string") {
+    const fecha = new Date(valor);
+    return Number.isNaN(fecha.getTime()) ? null : fecha;
+  }
+  if (typeof valor.seconds === "number") return new Date(valor.seconds * 1000);
+  return null;
+}
+
+export function textoRegistro(valor) {
+  const fecha = fechaRegistro(valor);
+  if (!fecha) return "";
+  const dia = String(fecha.getDate()).padStart(2, "0");
+  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+  const hora = String(fecha.getHours()).padStart(2, "0");
+  const minuto = String(fecha.getMinutes()).padStart(2, "0");
+  return `${dia}/${mes}/${fecha.getFullYear()} ${hora}:${minuto}`;
+}
+
 export function crearRegistroPdf(jsPDF, personas, opciones) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const margen = 15;
@@ -46,9 +68,10 @@ export function crearRegistroPdf(jsPDF, personas, opciones) {
 
   const columnas = [
     { titulo: "Fecha", x: margen },
-    { titulo: "Inicio", x: margen + 34 },
-    { titulo: "Fin", x: margen + 58 },
-    { titulo: "Pausa", x: margen + 82 },
+    { titulo: "Inicio", x: margen + 28 },
+    { titulo: "Fin", x: margen + 48 },
+    { titulo: "Pausa", x: margen + 68 },
+    { titulo: "Anotado", x: margen + 112 },
   ];
 
   function cabeceraTabla() {
@@ -86,7 +109,7 @@ export function crearRegistroPdf(jsPDF, personas, opciones) {
       }
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
-      const celdas = [textoCorto(jornada.fecha), jornada.inicio || "", jornada.fin || "", pausaDe(jornada)];
+      const celdas = [textoCorto(jornada.fecha), jornada.inicio || "", jornada.fin || "", pausaDe(jornada), textoRegistro(jornada.creadoEn)];
       columnas.forEach((columna, indice) => doc.text(String(celdas[indice]), columna.x, y));
       y += 6;
     }

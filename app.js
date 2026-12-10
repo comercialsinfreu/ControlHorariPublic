@@ -20,7 +20,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { jsPDF } from "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm";
 import { firebaseConfig, ADMIN_EMAIL, SITE_URL, configLista } from "./firebase-config.js";
-import { descargarRegistroPdf } from "./pdf-registro.js";
+import { descargarRegistroPdf, textoRegistro } from "./pdf-registro.js";
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
@@ -152,7 +152,14 @@ function pintarHorarios(contenedor, jornadas) {
         if (jornada.pausaInicio && jornada.pausaFin) {
           texto += ` (pausa ${jornada.pausaInicio}–${jornada.pausaFin})`;
         }
-        horas.textContent = texto;
+        horas.append(document.createTextNode(texto));
+        const anotado = textoRegistro(jornada.creadoEn);
+        if (anotado) {
+          const registro = document.createElement("span");
+          registro.className = "registro";
+          registro.textContent = `Anotado ${anotado}`;
+          horas.append(registro);
+        }
         linea.append(dia, horas);
         detalleMes.append(linea);
       }
