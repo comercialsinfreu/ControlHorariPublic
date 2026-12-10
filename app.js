@@ -21,7 +21,7 @@ import {
 import { firebaseConfig, ADMIN_EMAIL, SITE_URL, configLista } from "./firebase-config.js";
 import { descargarRegistroPdf, textoRegistro } from "./pdf-registro.js";
 
-const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const MESES = ["gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost", "setembre", "octubre", "novembre", "desembre"];
 
 const mensajeEl = document.querySelector("#mensaje");
 let auth;
@@ -45,17 +45,17 @@ function mensaje(texto, tipo) {
 function textoError(error) {
   const codigo = error && error.code;
   const textos = {
-    "auth/invalid-email": "El correo no es válido.",
-    "auth/invalid-credential": "El correo o la contraseña no son correctos.",
-    "auth/wrong-password": "El correo o la contraseña no son correctos.",
-    "auth/user-not-found": "El correo o la contraseña no son correctos.",
-    "auth/too-many-requests": "Demasiados intentos. Espera un poco y vuelve a probar.",
-    "auth/operation-not-allowed": "En Firebase hay que activar el acceso por correo y contraseña.",
-    "permission-denied": "No tienes permiso. Si eres empleado, el administrador tiene que autorizar tu correo en Firestore.",
+    "auth/invalid-email": "El correu no és vàlid.",
+    "auth/invalid-credential": "El correu o la contrasenya no són correctes.",
+    "auth/wrong-password": "El correu o la contrasenya no són correctes.",
+    "auth/user-not-found": "El correu o la contrasenya no són correctes.",
+    "auth/too-many-requests": "Massa intents. Espera una mica i torna-ho a provar.",
+    "auth/operation-not-allowed": "A Firebase cal activar l'accés amb correu i contrasenya.",
+    "permission-denied": "No tens permís. Si ets empleat, l'administrador ha d'autoritzar el teu correu a Firestore.",
   };
   if (codigo && textos[codigo]) return textos[codigo];
   if (error && error.message && !codigo) return error.message;
-  return "No se ha podido completar. Inténtalo de nuevo.";
+  return "No s'ha pogut completar. Torna-ho a provar.";
 }
 
 function correoDe(valor) {
@@ -97,9 +97,9 @@ function cargarJsPDF() {
     script.src = "vendor/jspdf-2.5.2.umd.min.js";
     script.onload = () => {
       if (window.jspdf && window.jspdf.jsPDF) resolve(window.jspdf.jsPDF);
-      else reject(new Error("No se ha podido preparar el PDF."));
+      else reject(new Error("No s'ha pogut preparar el PDF."));
     };
-    script.onerror = () => reject(new Error("No se ha podido cargar el PDF."));
+    script.onerror = () => reject(new Error("No s'ha pogut carregar el PDF."));
     document.head.append(script);
   });
 }
@@ -120,7 +120,7 @@ function pintarHorarios(contenedor, jornadas) {
   contenedor.replaceChildren();
   if (!jornadas.length) {
     const vacio = document.createElement("p");
-    vacio.textContent = "Todavía no hay jornadas registradas.";
+    vacio.textContent = "Encara no hi ha jornades registrades.";
     contenedor.append(vacio);
     return;
   }
@@ -170,7 +170,7 @@ function pintarHorarios(contenedor, jornadas) {
         if (anotado) {
           const registro = document.createElement("span");
           registro.className = "registro";
-          registro.textContent = `Anotado ${anotado}`;
+          registro.textContent = `Anotat ${anotado}`;
           horas.append(registro);
         }
         linea.append(dia, horas);
@@ -218,7 +218,7 @@ async function cargarPersonas() {
   select.replaceChildren();
   const vacio = document.createElement("option");
   vacio.value = "";
-  vacio.textContent = personas.length ? "Elige a una persona" : "Todavía no ha entrado ninguna persona";
+  vacio.textContent = personas.length ? "Tria una persona" : "Encara no ha entrat cap persona";
   select.append(vacio);
 
   for (const persona of personas) {
@@ -273,19 +273,19 @@ function pintarSeleccionPdf() {
   const boton = document.querySelector("#descargar-pdf");
   caja.replaceChildren();
   if (!personasPdf.length) {
-    texto.textContent = "Todavía no hay horarios para descargar.";
+    texto.textContent = "Encara no hi ha horaris per descarregar.";
     boton.disabled = true;
     return;
   }
 
-  texto.textContent = "Elige a quiénes incluir. Solo aparecen personas con horarios de los últimos 4 años.";
+  texto.textContent = "Tria qui vols incloure. Només hi surten les persones amb horaris dels últims 4 anys.";
   const todas = document.createElement("label");
   todas.className = "persona-pdf";
   const marcaTodas = document.createElement("input");
   marcaTodas.type = "checkbox";
   marcaTodas.id = "pdf-todas";
   const textoTodas = document.createElement("span");
-  textoTodas.textContent = "Todas";
+  textoTodas.textContent = "Totes";
   todas.append(marcaTodas, textoTodas);
   caja.append(todas);
   marcaTodas.addEventListener("change", () => {
@@ -309,7 +309,7 @@ function pintarSeleccionPdf() {
 }
 
 async function mostrarAdmin() {
-  document.querySelector("#saludo-admin").textContent = "Hola. Desde aquí consultas los horarios.";
+  document.querySelector("#saludo-admin").textContent = "Hola. Des d'aquí consultes els horaris.";
   mostrar("admin");
   await cargarPersonas();
   personasPdf = await personasConHorario();
@@ -332,7 +332,7 @@ async function enviarVerificacion(user) {
 }
 
 async function mostrarVerificacion(user) {
-  document.querySelector("#texto-verificar").textContent = `Te hemos enviado un enlace a ${correoDe(user.email)}. Ábrelo y después pulsa el botón de abajo. Si no lo ves, mira el spam.`;
+  document.querySelector("#texto-verificar").textContent = `T'hem enviat un enllaç a ${correoDe(user.email)}. Obre'l i després prem el botó de sota. Si no el veus, mira el correu brossa.`;
   mostrar("verificar");
   if (!verificacionEnviada) {
     try {
@@ -347,7 +347,7 @@ async function entrarSiConfirmado(user) {
   await user.reload();
   await user.getIdToken(true);
   if (!user.emailVerified) {
-    mensaje("El correo todavía no está confirmado. Abre el enlace y vuelve a intentarlo.", "error");
+    mensaje("El correu encara no està confirmat. Obre l'enllaç i torna-ho a provar.", "error");
     return;
   }
   mensaje("");
@@ -360,7 +360,7 @@ document.querySelector("#form-entrar").addEventListener("submit", async (evento)
   const formulario = evento.currentTarget;
   const datos = new FormData(formulario);
   const boton = formulario.querySelector("button");
-  await conBoton(boton, "Entrando…", async () => {
+  await conBoton(boton, "Entrant…", async () => {
     try {
       await signInWithEmailAndPassword(auth, correoDe(datos.get("correo")), String(datos.get("pass")));
       mensaje("");
@@ -372,7 +372,7 @@ document.querySelector("#form-entrar").addEventListener("submit", async (evento)
 });
 
 document.querySelector("#ya-confirme").addEventListener("click", async (evento) => {
-  await conBoton(evento.currentTarget, "Comprobando…", async () => {
+  await conBoton(evento.currentTarget, "Comprovant…", async () => {
     try {
       await entrarSiConfirmado(auth.currentUser);
     } catch (error) {
@@ -382,10 +382,10 @@ document.querySelector("#ya-confirme").addEventListener("click", async (evento) 
 });
 
 document.querySelector("#reenviar").addEventListener("click", async (evento) => {
-  await conBoton(evento.currentTarget, "Enviando…", async () => {
+  await conBoton(evento.currentTarget, "Enviant…", async () => {
     try {
       await enviarVerificacion(auth.currentUser);
-      mensaje("Hemos vuelto a enviar el enlace. Mira también el spam.", "ok");
+      mensaje("Hem tornat a enviar l'enllaç. Mira també el correu brossa.", "ok");
     } catch (error) {
       mensaje(textoError(error), "error");
     }
@@ -410,15 +410,15 @@ document.querySelector("#form-jornada").addEventListener("submit", async (evento
   const formulario = evento.currentTarget;
   const datos = new FormData(formulario);
   const boton = formulario.querySelector("button[type=submit]");
-  await conBoton(boton, "Registrando…", async () => {
+  await conBoton(boton, "Registrant…", async () => {
     try {
       const fecha = String(datos.get("fecha"));
       const inicio = String(datos.get("inicio"));
       const fin = String(datos.get("fin"));
       const hoy = isoLocal(new Date());
-      if (fecha > hoy) fallo("La fecha no puede ser posterior a hoy.");
-      if (fecha < haceCuatroAnos()) fallo("Solo se pueden registrar jornadas de los últimos 4 años.");
-      if (fin <= inicio) fallo("La hora de fin tiene que ser posterior a la de inicio.");
+      if (fecha > hoy) fallo("La data no pot ser posterior a avui.");
+      if (fecha < haceCuatroAnos()) fallo("Només es poden registrar jornades dels últims 4 anys.");
+      if (fin <= inicio) fallo("L'hora de finalització ha de ser posterior a la d'inici.");
 
       const jornada = {
         uid: auth.currentUser.uid,
@@ -434,9 +434,9 @@ document.querySelector("#form-jornada").addEventListener("submit", async (evento
       if (pausaAbierta) {
         const pausaInicio = String(datos.get("pausaInicio") || "");
         const pausaFin = String(datos.get("pausaFin") || "");
-        if (!pausaInicio || !pausaFin) fallo("Escribe el inicio y el fin de la pausa, o ciérrala si no quieres anotarla.");
-        if (pausaFin <= pausaInicio) fallo("El fin de la pausa tiene que ser posterior al inicio.");
-        if (pausaInicio < inicio || pausaFin > fin) fallo("La pausa tiene que estar dentro de la jornada.");
+        if (!pausaInicio || !pausaFin) fallo("Escriu l'inici i el final de la pausa, o tanca-la si no la vols anotar.");
+        if (pausaFin <= pausaInicio) fallo("El final de la pausa ha de ser posterior a l'inici.");
+        if (pausaInicio < inicio || pausaFin > fin) fallo("La pausa ha de quedar dins de la jornada.");
         jornada.pausaInicio = pausaInicio;
         jornada.pausaFin = pausaFin;
       }
@@ -449,7 +449,7 @@ document.querySelector("#form-jornada").addEventListener("submit", async (evento
       document.querySelector("#pausa").open = false;
       const jornadas = await leerJornadas("uid", auth.currentUser.uid);
       pintarHorarios(document.querySelector("#horarios-empleado"), jornadas);
-      mensaje("Jornada registrada.", "ok");
+      mensaje("S'ha registrat la jornada.", "ok");
     } catch (error) {
       mensaje(textoError(error), "error");
     }
@@ -465,7 +465,7 @@ async function salir() {
 }
 
 document.querySelector("#descargar-pdf").addEventListener("click", async (evento) => {
-  await conBoton(evento.currentTarget, "Descargando…", async () => {
+  await conBoton(evento.currentTarget, "Descarregant…", async () => {
     try {
       const elegidos = new Set(
         [...document.querySelectorAll("#elige-pdf input[value]:checked")].map((casilla) => casilla.value),
@@ -479,7 +479,7 @@ document.querySelector("#descargar-pdf").addEventListener("click", async (evento
         hasta: hoy,
         generado: new Date(),
       });
-      mensaje("PDF descargado.", "ok");
+      mensaje("PDF descarregat.", "ok");
     } catch (error) {
       mensaje(textoError(error), "error");
     }
@@ -493,7 +493,7 @@ document.querySelector("#salir-verificar").addEventListener("click", salir);
 async function arrancar() {
   mostrar("login");
   if (!configLista()) {
-    mensaje("Falta rellenar firebase-config.js con los datos del proyecto de Firebase.", "aviso");
+    mensaje("Falta omplir firebase-config.js amb les dades del projecte de Firebase.", "aviso");
     for (const boton of document.querySelectorAll("button")) boton.disabled = true;
     return;
   }

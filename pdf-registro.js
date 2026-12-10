@@ -1,4 +1,4 @@
-const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const MESES = ["gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost", "setembre", "octubre", "novembre", "desembre"];
 
 function textoFecha(iso) {
   const [anio, mes, dia] = String(iso).split("-");
@@ -57,21 +57,21 @@ export function crearRegistroPdf(jsPDF, personas, opciones) {
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
-  doc.text("Registro de jornada", margen, y);
+  doc.text("Registre de jornada", margen, y);
   y += 8;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(11);
   doc.text(`Del ${textoFecha(opciones.desde)} al ${textoFecha(opciones.hasta)}.`, margen, y);
   y += 6;
-  doc.text(`Generado el ${textoFecha(opciones.hasta)} a las ${hora}.`, margen, y);
+  doc.text(`Generat el ${textoFecha(opciones.hasta)} a les ${hora}.`, margen, y);
   y += 8;
 
   const columnas = [
-    { titulo: "Fecha", x: margen },
-    { titulo: "Inicio", x: margen + 28 },
-    { titulo: "Fin", x: margen + 48 },
+    { titulo: "Data", x: margen },
+    { titulo: "Inici", x: margen + 28 },
+    { titulo: "Fi", x: margen + 48 },
     { titulo: "Pausa", x: margen + 68 },
-    { titulo: "Anotado", x: margen + 112 },
+    { titulo: "Anotat", x: margen + 112 },
   ];
 
   function cabeceraTabla() {
@@ -98,7 +98,7 @@ export function crearRegistroPdf(jsPDF, personas, opciones) {
     y += 5;
     const cantidad = persona.jornadas.length;
     doc.setFontSize(10);
-    doc.text(cantidad === 1 ? "1 fichaje" : `${cantidad} fichajes`, margen, y);
+    doc.text(cantidad === 1 ? "1 fitxatge" : `${cantidad} fitxatges`, margen, y);
     y += 6;
     cabeceraTabla();
 
@@ -122,7 +122,7 @@ export function crearRegistroPdf(jsPDF, personas, opciones) {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
     doc.setTextColor(80);
-    doc.text(`Página ${pagina} de ${total}`, margen, 288);
+    doc.text(`Pàgina ${pagina} de ${total}`, margen, 288);
     doc.setTextColor(0);
   }
   return doc;
@@ -130,5 +130,5 @@ export function crearRegistroPdf(jsPDF, personas, opciones) {
 
 export function descargarRegistroPdf(jsPDF, personas, opciones) {
   const doc = crearRegistroPdf(jsPDF, personas, opciones);
-  doc.save(`registro-jornada-${opciones.hasta}.pdf`);
+  doc.save(`registre-jornada-${opciones.hasta}.pdf`);
 }

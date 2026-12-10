@@ -1,80 +1,80 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="ca">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; script-src-attr 'unsafe-inline'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://control-horari-2cb65.firebaseapp.com; frame-src https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <script src="limpiar-url.js"></script>
-  <title>Control horario</title>
+  <title>Control horari</title>
   <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <main>
-    <h1>Control horario</h1>
+    <h1>Control horari</h1>
     <p id="mensaje" hidden></p>
 
     <section data-vista="login">
       <form id="form-entrar" method="post" action="#" onsubmit="return false">
-        <label for="entrar-correo">Correo</label>
+        <label for="entrar-correo">Correu</label>
         <input id="entrar-correo" name="correo" type="email" autocomplete="username" required>
-        <label for="entrar-pass">Contraseña</label>
+        <label for="entrar-pass">Contrasenya</label>
         <input id="entrar-pass" name="pass" type="password" autocomplete="current-password" required>
         <button type="submit">Entrar</button>
       </form>
     </section>
 
     <section data-vista="verificar" hidden>
-      <h2>Confirma tu correo</h2>
+      <h2>Confirma el teu correu</h2>
       <p id="texto-verificar" class="sub"></p>
-      <button type="button" id="ya-confirme">Ya he confirmado el correo</button>
-      <button type="button" id="reenviar" class="secundario">Enviar otra vez</button>
-      <button type="button" id="salir-verificar" class="enlace">Cerrar sesión</button>
+      <button type="button" id="ya-confirme">Ja he confirmat el correu</button>
+      <button type="button" id="reenviar" class="secundario">Envia'l una altra vegada</button>
+      <button type="button" id="salir-verificar" class="enlace">Tanca la sessió</button>
     </section>
 
     <section data-vista="admin" hidden>
       <p id="saludo-admin"></p>
       <div class="bloque">
-        <h2>Ver horarios</h2>
-        <label for="elige-persona">Elige a una persona</label>
+        <h2>Consulta els horaris</h2>
+        <label for="elige-persona">Tria una persona</label>
         <select id="elige-persona">
-          <option value="">Elige a una persona</option>
+          <option value="">Tria una persona</option>
         </select>
         <div id="horarios-admin"></div>
       </div>
       <div class="bloque">
-        <h2>Descargar registro</h2>
-        <p class="sub" id="texto-pdf">Personas con horarios de los últimos 4 años.</p>
+        <h2>Descarrega el registre</h2>
+        <p class="sub" id="texto-pdf">Persones amb horaris dels últims 4 anys.</p>
         <div id="elige-pdf"></div>
-        <button type="button" id="descargar-pdf" disabled>Descargar PDF</button>
+        <button type="button" id="descargar-pdf" disabled>Descarrega el PDF</button>
       </div>
-      <button type="button" class="secundario" id="salir-admin">Cerrar sesión</button>
+      <button type="button" class="secundario" id="salir-admin">Tanca la sessió</button>
     </section>
 
     <section data-vista="empleado" hidden>
       <p id="saludo-empleado"></p>
       <form id="form-jornada" class="bloque" method="post" action="#" onsubmit="return false">
-        <h2>Registrar jornada</h2>
-        <label for="fecha">Fecha</label>
+        <h2>Registra la jornada</h2>
+        <label for="fecha">Data</label>
         <input id="fecha" name="fecha" type="date" required>
-        <label for="inicio">Empiezo</label>
+        <label for="inicio">Començo</label>
         <input id="inicio" name="inicio" type="time" required>
-        <label for="fin">Termino</label>
+        <label for="fin">Acabo</label>
         <input id="fin" name="fin" type="time" required>
         <details id="pausa">
-          <summary>Añadir pausa</summary>
-          <label for="pausa-inicio">Pausa desde</label>
+          <summary>Afegeix una pausa</summary>
+          <label for="pausa-inicio">Pausa des de</label>
           <input id="pausa-inicio" name="pausaInicio" type="time">
-          <label for="pausa-fin">Pausa hasta</label>
+          <label for="pausa-fin">Pausa fins a</label>
           <input id="pausa-fin" name="pausaFin" type="time">
         </details>
-        <button type="submit">Registrar jornada</button>
+        <button type="submit">Registra la jornada</button>
       </form>
-      <h2>Mis horarios</h2>
+      <h2>Els meus horaris</h2>
       <div id="horarios-empleado"></div>
-      <button type="button" class="secundario" id="salir-empleado">Cerrar sesión</button>
+      <button type="button" class="secundario" id="salir-empleado">Tanca la sessió</button>
     </section>
   </main>
-  <script type="module" src="app.js?v=11"></script>
+  <script type="module" src="app.js?v=12"></script>
 </body>
 </html>
