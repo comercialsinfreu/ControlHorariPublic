@@ -145,6 +145,21 @@ summary {
   text-align: right;
 }
 
+label.persona-pdf {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  margin-top: 0.35rem;
+}
+
+label.persona-pdf input {
+  width: 1.35rem;
+  min-height: 1.35rem;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
 .enlace {
   display: block;
   width: 100%;

@@ -18,7 +18,9 @@ import {
   where,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import { jsPDF } from "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm";
 import { firebaseConfig, ADMIN_EMAIL, SITE_URL, configLista } from "./firebase-config.js";
+import { descargarRegistroPdf } from "./pdf-registro.js";
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
@@ -27,6 +29,7 @@ let auth;
 let db;
 let perfilActual = null;
 let verificacionEnviada = false;
+let personasPdf = [];
 
 function mostrar(nombre) {
   for (const vista of document.querySelectorAll("[data-vista]")) {
@@ -207,10 +210,90 @@ async function cargarPersonas() {
   if ([...select.options].some((option) => option.value === elegido)) select.value = elegido;
 }
 
+function nombreReciente(jornadas) {
+  const ordenadas = jornadas.slice().sort((a, b) => a.fecha.localeCompare(b.fecha) || a.inicio.localeCompare(b.inicio));
+  const ultima = ordenadas[ordenadas.length - 1];
+  return (ultima && ultima.nombre) || "";
+}
+
+async function personasConHorario() {
+  const desde = haceCuatroAnos();
+  const snap = await getDocs(collection(db, "jornadas"));
+  const porCorreo = new Map();
+  for (const item of snap.docs) {
+    const jornada = item.data();
+    if (!jornada.fecha || jornada.fecha < desde) continue;
+    const correo = correoDe(jornada.correo);
+    if (!correo) continue;
+    if (!porCorreo.has(correo)) porCorreo.set(correo, []);
+    porCorreo.get(correo).push(jornada);
+  }
+
+  return [...porCorreo.entries()]
+    .map(([correo, jornadas]) => ({
+      correo,
+      nombre: nombreReciente(jornadas) || correo,
+      jornadas: jornadas.slice().sort((a, b) => a.fecha.localeCompare(b.fecha) || String(a.inicio).localeCompare(String(b.inicio))),
+    }))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+}
+
+function actualizarBotonPdf() {
+  const caja = document.querySelector("#elige-pdf");
+  const marcadas = caja.querySelectorAll("input[value]:checked").length;
+  const total = caja.querySelectorAll("input[value]").length;
+  document.querySelector("#descargar-pdf").disabled = marcadas === 0;
+  const todas = document.querySelector("#pdf-todas");
+  if (todas) todas.checked = total > 0 && marcadas === total;
+}
+
+function pintarSeleccionPdf() {
+  const caja = document.querySelector("#elige-pdf");
+  const texto = document.querySelector("#texto-pdf");
+  const boton = document.querySelector("#descargar-pdf");
+  caja.replaceChildren();
+  if (!personasPdf.length) {
+    texto.textContent = "Todavía no hay horarios para descargar.";
+    boton.disabled = true;
+    return;
+  }
+
+  texto.textContent = "Elige a quiénes incluir. Solo aparecen personas con horarios de los últimos 4 años.";
+  const todas = document.createElement("label");
+  todas.className = "persona-pdf";
+  const marcaTodas = document.createElement("input");
+  marcaTodas.type = "checkbox";
+  marcaTodas.id = "pdf-todas";
+  const textoTodas = document.createElement("span");
+  textoTodas.textContent = "Todas";
+  todas.append(marcaTodas, textoTodas);
+  caja.append(todas);
+  marcaTodas.addEventListener("change", () => {
+    for (const casilla of caja.querySelectorAll("input[value]")) casilla.checked = marcaTodas.checked;
+    actualizarBotonPdf();
+  });
+
+  for (const persona of personasPdf) {
+    const etiqueta = document.createElement("label");
+    etiqueta.className = "persona-pdf";
+    const casilla = document.createElement("input");
+    casilla.type = "checkbox";
+    casilla.value = persona.correo;
+    casilla.addEventListener("change", actualizarBotonPdf);
+    const nombre = document.createElement("span");
+    nombre.textContent = persona.nombre;
+    etiqueta.append(casilla, nombre);
+    caja.append(etiqueta);
+  }
+  boton.disabled = true;
+}
+
 async function mostrarAdmin() {
   document.querySelector("#saludo-admin").textContent = "Hola. Desde aquí consultas los horarios.";
   mostrar("admin");
   await cargarPersonas();
+  personasPdf = await personasConHorario();
+  pintarSeleccionPdf();
 }
 
 async function mostrarEmpleado() {
@@ -360,6 +443,27 @@ async function salir() {
   mensaje("");
   mostrar("login");
 }
+
+document.querySelector("#descargar-pdf").addEventListener("click", async (evento) => {
+  await conBoton(evento.currentTarget, "Descargando…", async () => {
+    try {
+      const elegidos = new Set(
+        [...document.querySelectorAll("#elige-pdf input[value]:checked")].map((casilla) => casilla.value),
+      );
+      const personas = personasPdf.filter((persona) => elegidos.has(persona.correo));
+      if (!personas.length) return;
+      const hoy = isoLocal(new Date());
+      descargarRegistroPdf(jsPDF, personas, {
+        desde: haceCuatroAnos(),
+        hasta: hoy,
+        generado: new Date(),
+      });
+      mensaje("PDF descargado.", "ok");
+    } catch (error) {
+      mensaje(textoError(error), "error");
+    }
+  });
+});
 
 document.querySelector("#salir-admin").addEventListener("click", salir);
 document.querySelector("#salir-empleado").addEventListener("click", salir);
