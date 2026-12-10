@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; script-src-attr 'unsafe-inline'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://control-horari-2cb65.firebaseapp.com; frame-src https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; script-src-attr 'unsafe-inline'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://control-horari-2cb65.firebaseapp.com https://accounts.google.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <script src="limpiar-url.js"></script>
   <title>Control horari</title>
   <link rel="stylesheet" href="styles.css?v=9">
@@ -21,6 +21,13 @@
         <label for="entrar-pass">Contrasenya</label>
         <input id="entrar-pass" name="pass" type="password" autocomplete="current-password" required>
         <button type="submit">Entrar</button>
+      </form>
+      <button type="button" class="secundario" id="entrar-google">Entra amb Google</button>
+      <form id="form-enllac" method="post" action="#" onsubmit="return false" hidden>
+        <p class="sub" id="text-enllac"></p>
+        <label for="enllac-pass">Contrasenya</label>
+        <input id="enllac-pass" name="pass" type="password" autocomplete="current-password" required>
+        <button type="submit">Enllaça Google</button>
       </form>
     </section>
 
@@ -75,6 +82,6 @@
       <button type="button" class="secundario" id="salir-empleado">Tanca la sessió</button>
     </section>
   </main>
-  <script type="module" src="app.js?v=12"></script>
+  <script type="module" src="app.js?v=13"></script>
 </body>
 </html>

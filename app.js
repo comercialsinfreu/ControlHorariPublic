@@ -3,6 +3,10 @@ import {
   getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
+  signInWithPopup,
+  GoogleAuthProvider,
+  linkWithCredential,
+  getAdditionalUserInfo,
   sendEmailVerification,
   signOut,
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
@@ -29,6 +33,10 @@ let db;
 let perfilActual = null;
 let verificacionEnviada = false;
 let personasPdf = [];
+let ignorantSessio = false;
+let conservarMissatge = false;
+let credencialGoogle = null;
+let correuEnllac = "";
 
 function mostrar(nombre) {
   for (const vista of document.querySelectorAll("[data-vista]")) {
@@ -52,6 +60,10 @@ function textoError(error) {
     "auth/too-many-requests": "Massa intents. Espera una mica i torna-ho a provar.",
     "auth/operation-not-allowed": "A Firebase cal activar l'accés amb correu i contrasenya.",
     "permission-denied": "No tens permís. Si ets empleat, l'administrador ha d'autoritzar el teu correu a Firestore.",
+    "auth/popup-closed-by-user": "S'ha tancat la finestra de Google.",
+    "auth/popup-blocked": "El navegador ha bloquejat la finestra de Google.",
+    "auth/unauthorized-domain": "Aquest domini no està autoritzat a Firebase.",
+    "auth/account-exists-with-different-credential": "Aquest correu ja té contrasenya. Escriu-la per enllaçar Google.",
   };
   if (codigo && textos[codigo]) return textos[codigo];
   if (error && error.message && !codigo) return error.message;
@@ -343,6 +355,46 @@ async function mostrarVerificacion(user) {
   }
 }
 
+function mostrarEnllac(correu) {
+  correuEnllac = correu;
+  const formulari = document.querySelector("#form-enllac");
+  formulari.hidden = false;
+  document.querySelector("#text-enllac").textContent = `${correu} ja té contrasenya. Escriu-la una vegada per enllaçar Google. Després podràs entrar només amb Google.`;
+  document.querySelector("#enllac-pass").value = "";
+}
+
+function amagarEnllac() {
+  credencialGoogle = null;
+  correuEnllac = "";
+  document.querySelector("#form-enllac").hidden = true;
+}
+
+async function aplicarSessio(user) {
+  if (!user) {
+    perfilActual = null;
+    mostrar("login");
+    if (!conservarMissatge) mensaje("");
+    conservarMissatge = false;
+    return;
+  }
+  try {
+    if (!esAdmin(user) && !user.emailVerified) {
+      await mostrarVerificacion(user);
+      return;
+    }
+    perfilActual = await asegurarPerfil(user);
+    mensaje("");
+    amagarEnllac();
+    if (perfilActual.rol === "admin") await mostrarAdmin();
+    else await mostrarEmpleado();
+  } catch (error) {
+    const text = textoError(error);
+    conservarMissatge = true;
+    await signOut(auth);
+    mensaje(text, "error");
+  }
+}
+
 async function entrarSiConfirmado(user) {
   await user.reload();
   await user.getIdToken(true);
@@ -367,6 +419,61 @@ document.querySelector("#form-entrar").addEventListener("submit", async (evento)
       formulario.reset();
     } catch (error) {
       mensaje(textoError(error), "error");
+    }
+  });
+});
+
+document.querySelector("#entrar-google").addEventListener("click", async (evento) => {
+  await conBoton(evento.currentTarget, "Obrint Google…", async () => {
+    ignorantSessio = true;
+    try {
+      const proveidor = new GoogleAuthProvider();
+      proveidor.setCustomParameters({ prompt: "select_account" });
+      const resultat = await signInWithPopup(auth, proveidor);
+      const info = getAdditionalUserInfo(resultat);
+      if (info && info.isNewUser) {
+        conservarMissatge = true;
+        await resultat.user.delete();
+        mensaje("Aquest correu no està donat d'alta. L'administrador l'ha de crear a la consola i a Firestore.", "error");
+        mostrar("login");
+        conservarMissatge = true;
+        return;
+      }
+      ignorantSessio = false;
+      await aplicarSessio(resultat.user);
+    } catch (error) {
+      if (error.code === "auth/account-exists-with-different-credential") {
+        credencialGoogle = GoogleAuthProvider.credentialFromError(error);
+        mostrarEnllac(correoDe(error.customData && error.customData.email));
+        mensaje(textoError(error), "aviso");
+        return;
+      }
+      mensaje(textoError(error), "error");
+    } finally {
+      ignorantSessio = false;
+    }
+  });
+});
+
+document.querySelector("#form-enllac").addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  const formulari = evento.currentTarget;
+  const boton = formulari.querySelector("button");
+  await conBoton(boton, "Enllaçant…", async () => {
+    ignorantSessio = true;
+    try {
+      if (!credencialGoogle || !correuEnllac) return;
+      const credencial = await signInWithEmailAndPassword(auth, correuEnllac, String(new FormData(formulari).get("pass")));
+      await linkWithCredential(credencial.user, credencialGoogle);
+      const usuari = credencial.user;
+      amagarEnllac();
+      formulari.reset();
+      ignorantSessio = false;
+      await aplicarSessio(usuari);
+    } catch (error) {
+      mensaje(textoError(error), "error");
+    } finally {
+      ignorantSessio = false;
     }
   });
 });
@@ -504,23 +611,8 @@ async function arrancar() {
   db = getFirestore(app);
 
   onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-      perfilActual = null;
-      mostrar("login");
-      return;
-    }
-    try {
-      if (!esAdmin(user) && !user.emailVerified) {
-        await mostrarVerificacion(user);
-        return;
-      }
-      perfilActual = await asegurarPerfil(user);
-      mensaje("");
-      if (perfilActual.rol === "admin") await mostrarAdmin();
-      else await mostrarEmpleado();
-    } catch (error) {
-      mensaje(textoError(error), "error");
-    }
+    if (ignorantSessio) return;
+    await aplicarSessio(user);
   });
 }
 
