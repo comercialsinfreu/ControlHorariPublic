@@ -68,10 +68,9 @@ export function crearRegistroPdf(jsPDF, personas, opciones) {
 
   const columnas = [
     { titulo: "Data", x: margen },
-    { titulo: "Inici", x: margen + 28 },
-    { titulo: "Fi", x: margen + 48 },
-    { titulo: "Pausa", x: margen + 68 },
-    { titulo: "Anotat", x: margen + 112 },
+    { titulo: "Inici", x: margen + 32 },
+    { titulo: "Fi", x: margen + 52 },
+    { titulo: "Pausa", x: margen + 72 },
   ];
 
   function cabeceraTabla() {
@@ -117,7 +116,7 @@ export function crearRegistroPdf(jsPDF, personas, opciones) {
       }
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
-      const celdas = [textoCorto(jornada.fecha), jornada.inicio || "", jornada.fin || "", pausaDe(jornada), textoRegistro(jornada.creadoEn)];
+      const celdas = [textoCorto(jornada.fecha), jornada.inicio || "", jornada.fin || "", pausaDe(jornada)];
       columnas.forEach((columna, indice) => doc.text(String(celdas[indice]), columna.x, y));
       y += 6;
     }

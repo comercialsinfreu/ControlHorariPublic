@@ -23,7 +23,7 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { firebaseConfig, ADMIN_EMAIL, SITE_URL, configLista } from "./firebase-config.js";
-import { descargarRegistroPdf, textoRegistro } from "./pdf-registro.js?v=3";
+import { descargarRegistroPdf, textoRegistro } from "./pdf-registro.js?v=4";
 
 const MESES = ["gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost", "setembre", "octubre", "novembre", "desembre"];
 
