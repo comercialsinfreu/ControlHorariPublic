@@ -23,9 +23,10 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { firebaseConfig, ADMIN_EMAIL, SITE_URL, configLista } from "./firebase-config.js";
-import { descargarRegistroPdf, textoRegistro } from "./pdf-registro.js?v=4";
+import { descargarRegistroPdf, textoRegistro } from "./pdf-registro.js?v=5";
 
 const MESES = ["gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost", "setembre", "octubre", "novembre", "desembre"];
+const EMPRESAS = ["Comercial Sinfreu", "Novaris Europa"];
 
 const mensajeEl = document.querySelector("#mensaje");
 let auth;
@@ -130,6 +131,14 @@ async function conBoton(boton, textoEspera, accion) {
     boton.disabled = false;
     boton.textContent = texto;
   }
+}
+
+function empresaDe(valor) {
+  return EMPRESAS.includes(valor) ? valor : "";
+}
+
+function textoConEmpresa(nombre, empresa) {
+  return empresa ? `${nombre} · ${empresa}` : nombre;
 }
 
 function compararJornada(a, b) {
@@ -248,7 +257,8 @@ async function cargarPersonas() {
   for (const persona of personas) {
     const option = document.createElement("option");
     option.value = persona.correo;
-    option.textContent = persona.nombre;
+    option.textContent = textoConEmpresa(persona.nombre, empresaDe(persona.empresa));
+    option.dataset.empresa = empresaDe(persona.empresa);
     select.append(option);
   }
   if ([...select.options].some((option) => option.value === elegido)) select.value = elegido;
@@ -260,11 +270,28 @@ function nombreReciente(jornadas) {
   return (ultima && ultima.nombre) || "";
 }
 
+function empresaReciente(jornadas, ficha) {
+  const ordenadas = jornadas.slice().sort(compararJornada);
+  for (let i = ordenadas.length - 1; i >= 0; i -= 1) {
+    const empresa = empresaDe(ordenadas[i].empresa);
+    if (empresa) return empresa;
+  }
+  return empresaDe(ficha && ficha.empresa);
+}
+
 async function personasConHorario() {
   const ahora = new Date();
   const desde = inicioPdf(ahora);
   const hasta = isoLocal(ahora);
-  const snap = await getDocs(collection(db, "jornadas"));
+  const [snap, fichas] = await Promise.all([
+    getDocs(collection(db, "jornadas")),
+    getDocs(collection(db, "usuarios")),
+  ]);
+  const porFicha = new Map();
+  for (const item of fichas.docs) {
+    const datos = item.data();
+    if (datos.correo) porFicha.set(correoDe(datos.correo), datos);
+  }
   const porCorreo = new Map();
   for (const item of snap.docs) {
     const jornada = item.data();
@@ -279,6 +306,7 @@ async function personasConHorario() {
     .map(([correo, jornadas]) => ({
       correo,
       nombre: nombreReciente(jornadas) || correo,
+      empresa: empresaReciente(jornadas, porFicha.get(correo)),
       jornadas: jornadas.slice().sort(compararJornada),
     }))
     .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
@@ -327,7 +355,7 @@ function pintarSeleccionPdf() {
     casilla.value = persona.correo;
     casilla.addEventListener("change", actualizarBotonPdf);
     const nombre = document.createElement("span");
-    nombre.textContent = persona.nombre;
+    nombre.textContent = textoConEmpresa(persona.nombre, persona.empresa);
     etiqueta.append(casilla, nombre);
     caja.append(etiqueta);
   }
@@ -343,7 +371,10 @@ async function mostrarAdmin() {
 }
 
 async function mostrarEmpleado() {
-  document.querySelector("#saludo-empleado").textContent = `Hola, ${perfilActual.nombre}.`;
+  const empresa = empresaDe(perfilActual.empresa);
+  document.querySelector("#saludo-empleado").textContent = empresa
+    ? `Hola, ${perfilActual.nombre}. ${empresa}.`
+    : `Hola, ${perfilActual.nombre}.`;
   document.querySelector("#fecha").value = isoLocal(new Date());
   document.querySelector("#fecha").max = isoLocal(new Date());
   document.querySelector("#fecha").min = haceCuatroAnos();
@@ -521,6 +552,13 @@ document.querySelector("#elige-persona").addEventListener("change", async (event
   try {
     const jornadas = await leerJornadas("correo", correo);
     pintarHorarios(contenedor, jornadas);
+    const empresa = empresaDe(evento.currentTarget.selectedOptions[0].dataset.empresa);
+    if (empresa) {
+      const linea = document.createElement("p");
+      linea.className = "sub";
+      linea.textContent = empresa;
+      contenedor.prepend(linea);
+    }
   } catch (error) {
     mensaje(textoError(error), "error");
   }
@@ -550,6 +588,8 @@ document.querySelector("#form-jornada").addEventListener("submit", async (evento
         fin,
         creadoEn: serverTimestamp(),
       };
+      const empresa = empresaDe(perfilActual.empresa);
+      if (empresa) jornada.empresa = empresa;
 
       const pausaAbierta = document.querySelector("#pausa").open;
       if (pausaAbierta) {

@@ -96,13 +96,17 @@ export function crearRegistroPdf(jsPDF, personas, opciones) {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(13);
     const nombre = doc.splitTextToSize(persona.nombre || persona.correo, ancho);
-    espacio(16 + nombre.length * 6);
+    espacio(16 + nombre.length * 6 + (persona.empresa ? 5 : 0));
     doc.text(nombre, margen, y);
     y += nombre.length * 6;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
     doc.text(persona.correo, margen, y);
     y += 5;
+    if (persona.empresa) {
+      doc.text(persona.empresa, margen, y);
+      y += 5;
+    }
     const cantidad = jornadas.length;
     doc.setFontSize(10);
     doc.text(cantidad === 1 ? "1 fitxatge" : `${cantidad} fitxatges`, margen, y);
