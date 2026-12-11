@@ -235,6 +235,12 @@ async function asegurarPerfil(user) {
     correo: correoDe(user.email),
     rol: esAdmin(user) ? "admin" : "empleado",
   };
+  if (!esAdmin(user)) {
+    const alta = await getDoc(doc(db, "autorizados", datos.correo));
+    const empresa = alta.exists() ? empresaDe(alta.data().empresa) : "";
+    if (!empresa) fallo("Falta l'empresa. L'administrador l'ha d'escriure al document d'autorizados abans del primer accés.");
+    datos.empresa = empresa;
+  }
   await setDoc(ref, datos);
   return datos;
 }
