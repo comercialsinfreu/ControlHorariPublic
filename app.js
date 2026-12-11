@@ -160,7 +160,7 @@ function pintarHorarios(contenedor, jornadas) {
   const anioActual = String(hoy.getFullYear());
   const mesActual = String(hoy.getMonth() + 1).padStart(2, "0");
 
-  const clavesAnio = [...anos.keys()].sort((a, b) => a.localeCompare(b));
+  const clavesAnio = [...anos.keys()].sort((a, b) => b.localeCompare(a));
   for (const anio of clavesAnio) {
     const meses = anos.get(anio);
     const detalleAnio = document.createElement("details");
@@ -169,7 +169,7 @@ function pintarHorarios(contenedor, jornadas) {
     resumenAnio.textContent = anio;
     detalleAnio.append(resumenAnio);
 
-    const clavesMes = [...meses.keys()].sort((a, b) => a.localeCompare(b));
+    const clavesMes = [...meses.keys()].sort((a, b) => b.localeCompare(a));
     for (const mes of clavesMes) {
       const detalleMes = document.createElement("details");
       detalleMes.open = anio === anioActual && mes === mesActual;
@@ -177,7 +177,7 @@ function pintarHorarios(contenedor, jornadas) {
       resumenMes.textContent = MESES[Number(mes) - 1] || mes;
       detalleMes.append(resumenMes);
 
-      const dias = meses.get(mes).slice().sort(compararJornada);
+      const dias = meses.get(mes).slice().sort((a, b) => compararJornada(b, a));
       for (const jornada of dias) {
         const linea = document.createElement("div");
         linea.className = "dia";
