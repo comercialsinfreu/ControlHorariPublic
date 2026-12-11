@@ -55,6 +55,30 @@ export function crearRegistroPdf(jsPDF, personas, opciones) {
     if (y + alto > limite) nuevaPagina();
   }
 
+  function jornadasDe(persona) {
+    return persona.jornadas
+      .filter((jornada) => jornada.fecha >= opciones.desde && jornada.fecha <= opciones.hasta)
+      .slice()
+      .sort((a, b) =>
+        String(a.fecha || "").localeCompare(String(b.fecha || ""))
+        || String(a.inicio || "").localeCompare(String(b.inicio || ""))
+        || String(a.fin || "").localeCompare(String(b.fin || "")));
+  }
+
+  const preparados = personas
+    .map((persona) => ({ ...persona, jornadas: jornadasDe(persona) }))
+    .filter((persona) => persona.jornadas.length);
+  const soloNovaris = preparados.length > 0 && preparados.every((persona) => persona.empresa === "Novaris Europa");
+
+  function dibujarLogo(alto, arriba) {
+    if (!opciones.logo) return 0;
+    const anchoLogo = alto * (945 / 635);
+    doc.addImage(opciones.logo, "PNG", margen + ancho - anchoLogo, arriba, anchoLogo, alto);
+    return anchoLogo;
+  }
+
+  if (soloNovaris) dibujarLogo(24, 11);
+
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
   doc.text("Registre de jornada", margen, y);
@@ -84,19 +108,15 @@ export function crearRegistroPdf(jsPDF, personas, opciones) {
     y += 5;
   }
 
-  for (const persona of personas) {
-    const jornadas = persona.jornadas
-      .filter((jornada) => jornada.fecha >= opciones.desde && jornada.fecha <= opciones.hasta)
-      .slice()
-      .sort((a, b) =>
-        String(a.fecha || "").localeCompare(String(b.fecha || ""))
-        || String(a.inicio || "").localeCompare(String(b.inicio || ""))
-        || String(a.fin || "").localeCompare(String(b.fin || "")));
-    if (!jornadas.length) continue;
+  for (const persona of preparados) {
+    const jornadas = persona.jornadas;
+    const logoPersona = !soloNovaris && persona.empresa === "Novaris Europa";
+    const huecoLogo = logoPersona ? 18 * (945 / 635) + 4 : 0;
     doc.setFont("helvetica", "bold");
     doc.setFontSize(13);
-    const nombre = doc.splitTextToSize(persona.nombre || persona.correo, ancho);
+    const nombre = doc.splitTextToSize(persona.nombre || persona.correo, ancho - huecoLogo);
     espacio(16 + nombre.length * 6 + (persona.empresa ? 5 : 0));
+    if (logoPersona) dibujarLogo(18, y - 3);
     doc.text(nombre, margen, y);
     y += nombre.length * 6;
     doc.setFont("helvetica", "normal");

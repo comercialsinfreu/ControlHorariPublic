@@ -23,7 +23,7 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { firebaseConfig, ADMIN_EMAIL, SITE_URL, configLista } from "./firebase-config.js";
-import { descargarRegistroPdf, textoRegistro } from "./pdf-registro.js?v=5";
+import { descargarRegistroPdf, textoRegistro } from "./pdf-registro.js?v=6";
 
 const MESES = ["gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost", "setembre", "octubre", "novembre", "desembre"];
 const EMPRESAS = ["Comercial Sinfreu", "Novaris Europa"];
@@ -641,10 +641,20 @@ document.querySelector("#descargar-pdf").addEventListener("click", async (evento
       if (!personas.length) return;
       const generado = new Date();
       const jsPDF = await cargarJsPDF();
+      let logo = "";
+      if (personas.some((persona) => persona.empresa === "Novaris Europa")) {
+        const respuesta = await fetch("logo-novaris.png");
+        if (!respuesta.ok) fallo("No s'ha pogut carregar el logotip.");
+        const bytes = new Uint8Array(await respuesta.arrayBuffer());
+        let binario = "";
+        for (const byte of bytes) binario += String.fromCharCode(byte);
+        logo = `data:image/png;base64,${btoa(binario)}`;
+      }
       descargarRegistroPdf(jsPDF, personas, {
         desde: inicioPdf(generado),
         hasta: isoLocal(generado),
         generado,
+        logo,
       });
       mensaje("PDF descarregat.", "ok");
     } catch (error) {
