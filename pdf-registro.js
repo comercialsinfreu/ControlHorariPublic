@@ -102,7 +102,11 @@ export function crearRegistroPdf(jsPDF, personas, opciones) {
     y += 6;
     cabeceraTabla();
 
-    for (const jornada of persona.jornadas) {
+    const jornadas = persona.jornadas.slice().sort((a, b) =>
+      String(a.fecha || "").localeCompare(String(b.fecha || ""))
+      || String(a.inicio || "").localeCompare(String(b.inicio || ""))
+      || String(a.fin || "").localeCompare(String(b.fin || "")));
+    for (const jornada of jornadas) {
       if (y + 6 > limite) {
         nuevaPagina();
         cabeceraTabla();

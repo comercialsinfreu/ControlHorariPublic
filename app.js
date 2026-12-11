@@ -23,7 +23,7 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { firebaseConfig, ADMIN_EMAIL, SITE_URL, configLista } from "./firebase-config.js";
-import { descargarRegistroPdf, textoRegistro } from "./pdf-registro.js";
+import { descargarRegistroPdf, textoRegistro } from "./pdf-registro.js?v=2";
 
 const MESES = ["gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost", "setembre", "octubre", "novembre", "desembre"];
 
@@ -128,6 +128,12 @@ async function conBoton(boton, textoEspera, accion) {
   }
 }
 
+function compararJornada(a, b) {
+  return String(a.fecha || "").localeCompare(String(b.fecha || ""))
+    || String(a.inicio || "").localeCompare(String(b.inicio || ""))
+    || String(a.fin || "").localeCompare(String(b.fin || ""));
+}
+
 function pintarHorarios(contenedor, jornadas) {
   contenedor.replaceChildren();
   if (!jornadas.length) {
@@ -150,14 +156,16 @@ function pintarHorarios(contenedor, jornadas) {
   const anioActual = String(hoy.getFullYear());
   const mesActual = String(hoy.getMonth() + 1).padStart(2, "0");
 
-  for (const [anio, meses] of anos) {
+  const clavesAnio = [...anos.keys()].sort((a, b) => a.localeCompare(b));
+  for (const anio of clavesAnio) {
+    const meses = anos.get(anio);
     const detalleAnio = document.createElement("details");
     detalleAnio.open = anio === anioActual;
     const resumenAnio = document.createElement("summary");
     resumenAnio.textContent = anio;
     detalleAnio.append(resumenAnio);
 
-    const clavesMes = [...meses.keys()].sort((a, b) => b.localeCompare(a));
+    const clavesMes = [...meses.keys()].sort((a, b) => a.localeCompare(b));
     for (const mes of clavesMes) {
       const detalleMes = document.createElement("details");
       detalleMes.open = anio === anioActual && mes === mesActual;
@@ -165,7 +173,7 @@ function pintarHorarios(contenedor, jornadas) {
       resumenMes.textContent = MESES[Number(mes) - 1] || mes;
       detalleMes.append(resumenMes);
 
-      const dias = meses.get(mes).slice().sort((a, b) => b.fecha.localeCompare(a.fecha) || b.inicio.localeCompare(a.inicio));
+      const dias = meses.get(mes).slice().sort(compararJornada);
       for (const jornada of dias) {
         const linea = document.createElement("div");
         linea.className = "dia";
@@ -201,7 +209,7 @@ async function leerJornadas(campo, valor) {
   return snap.docs
     .map((item) => item.data())
     .filter((jornada) => jornada.fecha >= desde)
-    .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.inicio.localeCompare(a.inicio));
+    .sort(compararJornada);
 }
 
 async function asegurarPerfil(user) {
@@ -243,7 +251,7 @@ async function cargarPersonas() {
 }
 
 function nombreReciente(jornadas) {
-  const ordenadas = jornadas.slice().sort((a, b) => a.fecha.localeCompare(b.fecha) || a.inicio.localeCompare(b.inicio));
+  const ordenadas = jornadas.slice().sort(compararJornada);
   const ultima = ordenadas[ordenadas.length - 1];
   return (ultima && ultima.nombre) || "";
 }
@@ -265,7 +273,7 @@ async function personasConHorario() {
     .map(([correo, jornadas]) => ({
       correo,
       nombre: nombreReciente(jornadas) || correo,
-      jornadas: jornadas.slice().sort((a, b) => a.fecha.localeCompare(b.fecha) || String(a.inicio).localeCompare(String(b.inicio))),
+      jornadas: jornadas.slice().sort(compararJornada),
     }))
     .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
 }
