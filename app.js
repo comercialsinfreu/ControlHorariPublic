@@ -23,7 +23,7 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { firebaseConfig, ADMIN_EMAIL, SITE_URL, configLista } from "./firebase-config.js";
-import { descargarRegistroPdf, textoRegistro } from "./pdf-registro.js?v=2";
+import { descargarRegistroPdf, textoRegistro } from "./pdf-registro.js?v=3";
 
 const MESES = ["gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost", "setembre", "octubre", "novembre", "desembre"];
 
@@ -96,6 +96,10 @@ function haceCuatroAnos() {
   const fecha = new Date();
   fecha.setFullYear(fecha.getFullYear() - 4);
   return isoLocal(fecha);
+}
+
+function inicioPdf(fecha) {
+  return `${fecha.getFullYear() - 4}-01-01`;
 }
 
 function fallo(texto) {
@@ -257,12 +261,14 @@ function nombreReciente(jornadas) {
 }
 
 async function personasConHorario() {
-  const desde = haceCuatroAnos();
+  const ahora = new Date();
+  const desde = inicioPdf(ahora);
+  const hasta = isoLocal(ahora);
   const snap = await getDocs(collection(db, "jornadas"));
   const porCorreo = new Map();
   for (const item of snap.docs) {
     const jornada = item.data();
-    if (!jornada.fecha || jornada.fecha < desde) continue;
+    if (!jornada.fecha || jornada.fecha < desde || jornada.fecha > hasta) continue;
     const correo = correoDe(jornada.correo);
     if (!correo) continue;
     if (!porCorreo.has(correo)) porCorreo.set(correo, []);
@@ -587,12 +593,12 @@ document.querySelector("#descargar-pdf").addEventListener("click", async (evento
       );
       const personas = personasPdf.filter((persona) => elegidos.has(persona.correo));
       if (!personas.length) return;
-      const hoy = isoLocal(new Date());
+      const generado = new Date();
       const jsPDF = await cargarJsPDF();
       descargarRegistroPdf(jsPDF, personas, {
-        desde: haceCuatroAnos(),
-        hasta: hoy,
-        generado: new Date(),
+        desde: inicioPdf(generado),
+        hasta: isoLocal(generado),
+        generado,
       });
       mensaje("PDF descarregat.", "ok");
     } catch (error) {

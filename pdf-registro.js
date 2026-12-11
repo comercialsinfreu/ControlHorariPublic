@@ -86,6 +86,14 @@ export function crearRegistroPdf(jsPDF, personas, opciones) {
   }
 
   for (const persona of personas) {
+    const jornadas = persona.jornadas
+      .filter((jornada) => jornada.fecha >= opciones.desde && jornada.fecha <= opciones.hasta)
+      .slice()
+      .sort((a, b) =>
+        String(a.fecha || "").localeCompare(String(b.fecha || ""))
+        || String(a.inicio || "").localeCompare(String(b.inicio || ""))
+        || String(a.fin || "").localeCompare(String(b.fin || "")));
+    if (!jornadas.length) continue;
     doc.setFont("helvetica", "bold");
     doc.setFontSize(13);
     const nombre = doc.splitTextToSize(persona.nombre || persona.correo, ancho);
@@ -96,16 +104,12 @@ export function crearRegistroPdf(jsPDF, personas, opciones) {
     doc.setFontSize(11);
     doc.text(persona.correo, margen, y);
     y += 5;
-    const cantidad = persona.jornadas.length;
+    const cantidad = jornadas.length;
     doc.setFontSize(10);
     doc.text(cantidad === 1 ? "1 fitxatge" : `${cantidad} fitxatges`, margen, y);
     y += 6;
     cabeceraTabla();
 
-    const jornadas = persona.jornadas.slice().sort((a, b) =>
-      String(a.fecha || "").localeCompare(String(b.fecha || ""))
-      || String(a.inicio || "").localeCompare(String(b.inicio || ""))
-      || String(a.fin || "").localeCompare(String(b.fin || "")));
     for (const jornada of jornadas) {
       if (y + 6 > limite) {
         nuevaPagina();
